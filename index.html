@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>DeepLearning.AI</title>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="DeepLearning.AI"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="theme-color" content="#0a0a0a"/>
+
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface2: #1e1e1e;
+      --border: #2a2a2a;
+      --accent: #e84393;
+      --accent2: #7c3aed;
+      --text: #f0f0f0;
+      --text2: #888;
+      --text3: #555;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --safe-top: env(safe-area-inset-top);
+      --safe-bot: env(safe-area-inset-bottom);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { height:100%; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; overflow:hidden; }
+
+    /* ── Layout ── */
+    #app { display:flex; flex-direction:column; height:100dvh; padding-top:var(--safe-top); }
+    #header { padding:16px 18px 10px; flex-shrink:0; }
+    #header h1 { font-size:1.25rem; font-weight:700; letter-spacing:-0.3px; }
+    #header p  { font-size:0.75rem; color:var(--text2); margin-top:2px; }
+    #tab-bar   { display:flex; border-bottom:1px solid var(--border); padding:0 18px; flex-shrink:0; }
+    .tab { flex:1; text-align:center; padding:10px 0 8px; font-size:0.8rem; color:var(--text3); cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; }
+    .tab.active { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+    #content { flex:1; overflow-y:auto; padding:14px 18px; padding-bottom:calc(20px + var(--safe-bot)); }
+
+    /* ── Cards ── */
+    .section-title { font-size:0.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text3); margin:14px 0 8px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:10px; position:relative; }
+    .card-title { font-size:0.95rem; font-weight:600; margin-bottom:3px; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .card-title span { flex:1; line-height:1.3; }
+    .card-meta  { font-size:0.75rem; color:var(--text2); margin-bottom:10px; }
+    .card-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+    /* ── Progress ── */
+    .progress-wrap { margin-bottom:10px; }
+    .progress-label { display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text2); margin-bottom:4px; }
+    .progress-bar { height:5px; background:var(--surface2); border-radius:99px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .4s ease; }
+
+    /* ── Buttons ── */
+    .btn { display:inline-flex; align-items:center; gap:5px; padding:6px 13px; border-radius:99px; font-size:0.78rem; font-weight:600; cursor:pointer; border:none; transition:opacity .15s; }
+    .btn:active { opacity:.7; }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-ghost   { background:var(--surface2); color:var(--text2); border:1px solid var(--border); }
+    .btn-green   { background:rgba(34,197,94,.15); color:var(--green); border:1px solid rgba(34,197,94,.25); }
+    .btn-sm      { padding:4px 10px; font-size:0.73rem; }
+    .icon-btn    { background:none; border:none; cursor:pointer; padding:4px; color:var(--text2); font-size:1.1rem; }
+
+    /* ── Star ── */
+    .star { font-size:1.1rem; cursor:pointer; transition:transform .2s; line-height:1; }
+    .star:active { transform:scale(1.3); }
+    .star.on  { color:#fbbf24; }
+    .star.off { color:var(--text3); }
+
+    /* ── Tags ── */
+    .tag { display:inline-block; padding:2px 8px; border-radius:99px; font-size:0.68rem; font-weight:600; margin-right:4px; }
+    .tag-beginner     { background:rgba(34,197,94,.15);  color:var(--green); }
+    .tag-intermediate { background:rgba(234,179,8,.15);  color:var(--yellow); }
+    .tag-advanced     { background:rgba(232,67,147,.15); color:var(--accent); }
+
+    /* ── Progress Stepper ── */
+    .stepper { display:flex; align-items:center; gap:6px; }
+    .stepper button { width:26px; height:26px; border-radius:50%; border:none; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .stepper .dec { background:var(--surface2); color:var(--text2); }
+    .stepper .inc { background:var(--accent); color:#fff; }
+    .stepper span  { font-size:0.8rem; color:var(--text2); min-width:60px; text-align:center; }
+
+    /* ── Notes textarea ── */
+    .notes-box { display:none; margin-top:10px; }
+    .notes-box.open { display:block; }
+    .notes-box textarea { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:0.82rem; padding:10px; resize:vertical; min-height:80px; font-family:inherit; outline:none; }
+    .notes-box textarea:focus { border-color:var(--accent2); }
+    .notes-save { margin-top:6px; }
+
+    /* ── Add course form ── */
+    #add-form { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; display:none; }
+    #add-form.open { display:block; }
+    #add-form h3 { font-size:0.85rem; font-weight:700; margin-bottom:12px; color:var(--text2); text-transform:uppercase; letter-spacing:.5px; }
+    .form-row { margin-bottom:10px; }
+    .form-row label { font-size:0.75rem; color:var(--text2); display:block; margin-bottom:4px; }
+    .form-row input, .form-row select, .form-row textarea {
+      width:100%; background:var(--surface2); border:1px solid var(--border);
+      border-radius:9px; color:var(--text); font-size:0.85rem; padding:9px 11px;
+      font-family:inherit; outline:none;
+    }
+    .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color:var(--accent2); }
+    .form-row select option { background:var(--surface2); }
+    .form-actions { display:flex; gap:8px; margin-top:4px; }
+
+    /* ── Empty state ── */
+    .empty { text-align:center; padding:40px 20px; color:var(--text3); font-size:0.85rem; }
+    .empty .icon { font-size:2.5rem; margin-bottom:10px; }
+
+    /* ── Quick links grid ── */
+    .links-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+    .link-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:13px 12px; text-decoration:none; color:var(--text); display:flex; flex-direction:column; gap:4px; cursor:pointer; transition:border-color .2s; }
+    .link-card:active { border-color:var(--accent); }
+    .link-card .lc-icon { font-size:1.4rem; }
+    .link-card .lc-name { font-size:0.8rem; font-weight:600; line-height:1.2; }
+    .link-card .lc-desc { font-size:0.7rem; color:var(--text2); }
+
+    /* ── Scrollbar ── */
+    #content::-webkit-scrollbar { width:0; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <h1>DeepLearning.AI</h1>
+    <p id="greeting">Loading…</p>
+  </div>
+
+  <div id="tab-bar">
+    <div class="tab active" onclick="showTab('courses')">📚 Courses</div>
+    <div class="tab" onclick="showTab('favorites')">⭐ Favorites</div>
+    <div class="tab" onclick="showTab('explore')">🔗 Explore</div>
+  </div>
+
+  <div id="content">
+    <!-- Courses Tab -->
+    <div id="tab-courses">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <div class="section-title" style="margin:0">My Courses</div>
+        <button class="btn btn-primary btn-sm" onclick="toggleAddForm()">＋ Add</button>
+      </div>
+
+      <div id="add-form">
+        <h3>Add a Course</h3>
+        <div class="form-row">
+          <label>Course Name *</label>
+          <input type="text" id="f-name" placeholder="e.g. Machine Learning Specialization"/>
+        </div>
+        <div class="form-row">
+          <label>Provider / Platform</label>
+          <input type="text" id="f-provider" placeholder="e.g. Coursera · deeplearning.ai"/>
+        </div>
+        <div class="form-row">
+          <label>Course URL</label>
+          <input type="url" id="f-url" placeholder="https://..."/>
+        </div>
+        <div class="form-row">
+          <label>Level</label>
+          <select id="f-level">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Total Modules / Weeks</label>
+          <input type="number" id="f-total" placeholder="e.g. 5" min="1"/>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="addCourse()">Save Course</button>
+          <button class="btn btn-ghost" onclick="toggleAddForm()">Cancel</button>
+        </div>
+      </div>
+
+      <div id="courses-list"></div>
+    </div>
+
+    <!-- Favorites Tab -->
+    <div id="tab-favorites" style="display:none">
+      <div class="section-title">Starred Courses</div>
+      <div id="favorites-list"></div>
+    </div>
+
+    <!-- Explore Tab -->
+    <div id="tab-explore" style="display:none">
+      <div class="section-title">Quick Launch</div>
+      <div class="links-grid">
+        <a class="link-card" href="https://www.deeplearning.ai/courses/" target="_top">
+          <span class="lc-icon">🏫</span>
+          <span class="lc-name">All Courses</span>
+          <span class="lc-desc">Full catalogue</span>
+        </a>
+        <a class="link-card" href="https://www.deeplearning.ai/short-courses/" target="_top">
+          <span class="lc-icon">⚡</span>
+          <span class="lc-name">Short Courses</span>
+          <span class="lc-desc">1-hour lessons</span>
+        </a>
+        <a class="link-card" href="https://www.deeplearning.ai/the-batch/" target="_top">
+          <span class="lc-icon">📰</span>
+          <span class="lc-name">The Batch</span>
+          <span class="lc-desc">AI newsletter</span>
+        </a>
+        <a class="link-card" href="https://community.deeplearning.ai/" target="_top">
+          <span class="lc-icon">💬</span>
+          <span class="lc-name">Community</span>
+          <span class="lc-desc">Forum & Discord</span>
+        </a>
+        <a class="link-card" href="https://www.coursera.org/instructor/andrewng" target="_top">
+          <span class="lc-icon">🎓</span>
+          <span class="lc-name">Andrew Ng</span>
+          <span class="lc-desc">All on Coursera</span>
+        </a>
+        <a class="link-card" href="https://www.deeplearning.ai/programs/" target="_top">
+          <span class="lc-icon">🏆</span>
+          <span class="lc-name">Programs</span>
+          <span class="lc-desc">Certifications</span>
+        </a>
+      </div>
+
+      <div class="section-title">Popular Specializations</div>
+      <div class="links-grid">
+        <a class="link-card" href="https://www.coursera.org/specializations/machine-learning-introduction" target="_top">
+          <span class="lc-icon">🤖</span>
+          <span class="lc-name">Machine Learning</span>
+          <span class="lc-desc">3-course series</span>
+        </a>
+        <a class="link-card" href="https://www.coursera.org/specializations/deep-learning" target="_top">
+          <span class="lc-icon">🧠</span>
+          <span class="lc-name">Deep Learning</span>
+          <span class="lc-desc">5-course series</span>
+        </a>
+        <a class="link-card" href="https://www.coursera.org/specializations/mlops-machine-learning-duke" target="_top">
+          <span class="lc-icon">⚙️</span>
+          <span class="lc-name">MLOps</span>
+          <span class="lc-desc">4-course series</span>
+        </a>
+        <a class="link-card" href="https://www.coursera.org/specializations/natural-language-processing" target="_top">
+          <span class="lc-icon">💬</span>
+          <span class="lc-name">NLP</span>
+          <span class="lc-desc">4-course series</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+const STORAGE_KEY = 'dlai_courses_v2';
+
+const DEFAULT_COURSES = [
+  { id:'c1', name:'Machine Learning Specialization', provider:'Coursera · deeplearning.ai', url:'https://www.coursera.org/specializations/machine-learning-introduction', level:'beginner', total:3, done:0, starred:false, notes:'' },
+  { id:'c2', name:'Deep Learning Specialization',    provider:'Coursera · deeplearning.ai', url:'https://www.coursera.org/specializations/deep-learning',               level:'intermediate', total:5, done:0, starred:false, notes:'' },
+  { id:'c3', name:'AI For Everyone',                 provider:'Coursera · deeplearning.ai', url:'https://www.coursera.org/learn/ai-for-everyone',                       level:'beginner', total:4, done:0, starred:false, notes:'' },
+  { id:'c4', name:'MLOps Specialization',            provider:'Coursera · deeplearning.ai', url:'https://www.coursera.org/specializations/machine-learning-engineering-for-production-mlops', level:'advanced', total:4, done:0, starred:false, notes:'' },
+];
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_COURSES; }
+  catch(e) { return DEFAULT_COURSES; }
+}
+function save(courses) { localStorage.setItem(STORAGE_KEY, JSON.stringify(courses)); }
+
+let courses = load();
+let activeTab = 'courses';
+
+// ── Greeting ────────────────────────────────────────────────────
+function setGreeting() {
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const inProgress = courses.filter(c => c.done > 0 && c.done < c.total).length;
+  const text = inProgress > 0
+    ? `${greet} · ${inProgress} course${inProgress>1?'s':''} in progress`
+    : `${greet} · ${courses.length} courses tracked`;
+  document.getElementById('greeting').textContent = text;
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────
+function showTab(name) {
+  activeTab = name;
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['courses','favorites','explore'][i] === name);
+  });
+  ['courses','favorites','explore'].forEach(n => {
+    document.getElementById('tab-'+n).style.display = n === name ? 'block' : 'none';
+  });
+  if (name === 'favorites') renderFavorites();
+  if (name === 'courses')   renderCourses();
+}
+
+// ── Render helpers ────────────────────────────────────────────────
+function levelTag(level) {
+  return `<span class="tag tag-${level}">${level.charAt(0).toUpperCase()+level.slice(1)}</span>`;
+}
+
+function courseCard(c) {
+  const pct = c.total > 0 ? Math.round((c.done / c.total) * 100) : 0;
+  const statusLabel = c.done === 0 ? 'Not started'
+    : c.done >= c.total ? '✅ Completed'
+    : `Module ${c.done} of ${c.total}`;
+
+  return `
+  <div class="card" id="card-${c.id}">
+    <div class="card-title">
+      <span>${c.name}</span>
+      <span class="star ${c.starred?'on':'off'}" onclick="toggleStar('${c.id}')">★</span>
+    </div>
+    <div class="card-meta">${c.provider || ''} ${levelTag(c.level||'beginner')}</div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>${statusLabel}</span>
+        <span>${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+
+    <div class="card-actions">
+      <div class="stepper">
+        <button class="dec" onclick="changeProgress('${c.id}',-1)">−</button>
+        <span>${c.done} / ${c.total} modules</span>
+        <button class="inc" onclick="changeProgress('${c.id}',1)">＋</button>
+      </div>
+    </div>
+
+    <div class="card-actions" style="margin-top:8px;">
+      ${c.url ? `<a class="btn btn-green btn-sm" href="${c.url}" target="_top">▶ Open Course</a>` : ''}
+      <button class="btn btn-ghost btn-sm" onclick="toggleNotes('${c.id}')">📝 Notes</button>
+      <button class="btn btn-ghost btn-sm" onclick="deleteCourse('${c.id}')">🗑</button>
+    </div>
+
+    <div class="notes-box ${c._notesOpen?'open':''}" id="notes-${c.id}">
+      <textarea placeholder="Your notes for this course…" oninput="autoSaveNotes('${c.id}',this.value)">${c.notes||''}</textarea>
+    </div>
+  </div>`;
+}
+
+function renderCourses() {
+  const el = document.getElementById('courses-list');
+  if (courses.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="icon">📚</div>No courses yet.<br>Tap <strong>＋ Add</strong> to get started.</div>`;
+  } else {
+    el.innerHTML = courses.map(courseCard).join('');
+  }
+  setGreeting();
+}
+
+function renderFavorites() {
+  const favs = courses.filter(c => c.starred);
+  const el = document.getElementById('favorites-list');
+  if (favs.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="icon">⭐</div>No favorites yet.<br>Tap ★ on any course to star it.</div>`;
+  } else {
+    el.innerHTML = favs.map(courseCard).join('');
+  }
+}
+
+// ── Actions ──────────────────────────────────────────────────────
+function toggleStar(id) {
+  const c = courses.find(x => x.id === id);
+  if (c) { c.starred = !c.starred; save(courses); render(); }
+}
+
+function changeProgress(id, delta) {
+  const c = courses.find(x => x.id === id);
+  if (c) {
+    c.done = Math.max(0, Math.min(c.total, c.done + delta));
+    save(courses);
+    render();
+  }
+}
+
+function toggleNotes(id) {
+  const c = courses.find(x => x.id === id);
+  if (c) {
+    c._notesOpen = !c._notesOpen;
+    render();
+    if (c._notesOpen) {
+      setTimeout(() => document.querySelector(`#notes-${id} textarea`)?.focus(), 100);
+    }
+  }
+}
+
+function autoSaveNotes(id, val) {
+  const c = courses.find(x => x.id === id);
+  if (c) { c.notes = val; save(courses); }
+}
+
+function deleteCourse(id) {
+  if (!confirm('Remove this course?')) return;
+  courses = courses.filter(x => x.id !== id);
+  save(courses);
+  render();
+}
+
+function toggleAddForm() {
+  const f = document.getElementById('add-form');
+  f.classList.toggle('open');
+  if (f.classList.contains('open')) document.getElementById('f-name').focus();
+}
+
+function addCourse() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { alert('Please enter a course name.'); return; }
+  const total = parseInt(document.getElementById('f-total').value) || 1;
+  const course = {
+    id: 'c' + Date.now(),
+    name,
+    provider: document.getElementById('f-provider').value.trim(),
+    url:      document.getElementById('f-url').value.trim(),
+    level:    document.getElementById('f-level').value,
+    total,
+    done:     0,
+    starred:  false,
+    notes:    '',
+    _notesOpen: false
+  };
+  courses.unshift(course);
+  save(courses);
+  // reset form
+  ['f-name','f-provider','f-url','f-total'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('f-level').value = 'intermediate';
+  document.getElementById('add-form').classList.remove('open');
+  render();
+}
+
+function render() {
+  if (activeTab === 'courses')   renderCourses();
+  if (activeTab === 'favorites') renderFavorites();
+  setGreeting();
+}
+
+// ── Init ─────────────────────────────────────────────────────────
+setGreeting();
+renderCourses();
+</script>
+</body>
+</html>
